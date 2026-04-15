@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Meraki Org Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+  </head>
+  <body>
+    <div class="page-shell">
+      <aside class="sidebar">
+        <p class="eyebrow">Cisco Meraki</p>
+        <h1>Org Manager</h1>
+        <p class="lede">
+          Save a configuration, load an existing organization by name, and trigger deployment from one place.
+        </p>
+
+        <div class="panel">
+          <label for="saved-config-selector">Saved configurations</label>
+          <select id="saved-config-selector">
+            <option value="">New configuration</option>
+            {% for org_name in saved_orgs %}
+            <option value="{{ org_name }}" {% if org_name == selected_org_name %}selected{% endif %}>
+              {{ org_name }}
+            </option>
+            {% endfor %}
+          </select>
+          <button type="button" id="load-config-button" class="secondary-button">Load</button>
+          <button type="button" id="new-config-button" class="ghost-button">Clear form</button>
+        </div>
+
+        <div class="panel">
+          <h2>Deployment behavior</h2>
+          <p>The app verifies the organization, network, and each device first. Existing resources are updated or reused instead of recreated.</p>
+        </div>
+      </aside>
+
+      <main class="content">
+        <section class="hero">
+          <div>
+            <p class="eyebrow">Configuration and Deployment</p>
+            <h2>Create and manage a Meraki organization, network, and cameras from one form</h2>
+          </div>
+          <div class="hero-badge">YAML + .env</div>
+        </section>
+
+        {% if message %}
+        <section class="alert success">{{ message }}</section>
+        {% endif %}
+
+        {% if error %}
+        <section class="alert error">{{ error }}</section>
+        {% endif %}
+
+        <form method="post" action="/deployments" class="form-shell">
+          <input type="hidden" name="original_org_name" id="original-org-name" value="{{ selected_org_name or '' }}">
+          <input type="hidden" name="org_id" id="org-id" value="{{ current_deployment.organization.id or '' }}">
+          <input type="hidden" name="network_id" id="network-id" value="{{ current_deployment.network.id or '' }}">
+          <input type="hidden" name="last_deployed_at" id="last-deployed-at" value="{{ current_deployment.last_deployed_at or '' }}">
+
+          <section class="card">
+            <div class="section-heading">
+              <h3>Organization</h3>
+            </div>
+            <label for="org-name">Organization name</label>
+            <input id="org-name" name="org_name" required value="{{ current_deployment.organization.name or '' }}">
+          </section>
+
+          <section class="card">
+            <div class="section-heading">
+              <h3>Network</h3>
+            </div>
+            <div class="grid">
+              <div>
+                <label for="network-name">Network name</label>
+                <input id="network-name" name="network_name" required value="{{ current_deployment.network.name or '' }}">
+              </div>
+              <div>
+                <label for="network-time-zone">Timezone</label>
+                <input id="network-time-zone" name="network_time_zone" value="{{ current_deployment.network.time_zone or '' }}">
+              </div>
+            </div>
+            <label for="network-tags">Network tags</label>
+            <input id="network-tags" name="network_tags" value="{{ current_deployment.network.tags | join(', ') }}">
+            <label for="network-notes">Network notes</label>
+            <textarea id="network-notes" name="network_notes" rows="3">{{ current_deployment.network.notes or '' }}</textarea>
+          </section>
+
+          <section class="card">
+            <div class="section-heading split">
+              <h3>Devices</h3>
+              <button type="button" id="add-device-button" class="secondary-button">Add device</button>
+            </div>
+            <div id="device-list" class="device-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="section-heading">
+              <h3>Deploy options</h3>
+            </div>
+            <label class="checkbox-row">
+              <input
+                type="checkbox"
+                name="allow_reassign_devices"
+                {% if current_deployment.options.allow_reassign_devices %}checked{% endif %}
+              >
+              Allow moving a device from another network
+            </label>
+            <div class="grid">
+              <div>
+                <label for="wait-for-device-seconds">Wait timeout (s)</label>
+                <input
+                  id="wait-for-device-seconds"
+                  name="wait_for_device_seconds"
+                  type="number"
+                  min="0"
+                  value="{{ current_deployment.options.wait_for_device_seconds }}"
+                >
+              </div>
+              <div>
+                <label for="poll-interval-seconds">Poll interval (s)</label>
+                <input
+                  id="poll-interval-seconds"
+                  name="poll_interval_seconds"
+                  type="number"
+                  min="1"
+                  step="0.5"
+                  value="{{ current_deployment.options.poll_interval_seconds }}"
+                >
+              </div>
+            </div>
+          </section>
+
+          <div class="action-row">
+            <button type="submit" name="action" value="save" class="secondary-button">Save configuration</button>
+            <button type="submit" name="action" value="deploy" class="primary-button">Save and deploy</button>
+          </div>
+        </form>
+
+        {% if result %}
+        <section class="card result-card">
+          <div class="section-heading">
+            <h3>Deployment result</h3>
+          </div>
+          <p><strong>Organization:</strong> {{ result.deployment.organization.name }}</p>
+          <p><strong>Network:</strong> {{ result.deployment.network.name }}</p>
+          <p><strong>Last deployed:</strong> {{ result.deployment.last_deployed_at }}</p>
+          <ul class="result-list">
+            {% for operation in result.operations %}
+            <li>
+              <span class="result-chip">{{ operation.action }}</span>
+              <strong>{{ operation.resource }}</strong>
+              {{ operation.message }}
+            </li>
+            {% endfor %}
+          </ul>
+        </section>
+        {% endif %}
+      </main>
+    </div>
+
+    <script id="initial-deployment" type="application/json">{{ current_deployment_json | safe }}</script>
+    <script src="{{ url_for('static', path='app.js') }}"></script>
+  </body>
+</html>

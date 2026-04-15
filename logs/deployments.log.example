@@ -1,0 +1,6 @@
+2026-04-15 09:00:00,000 | INFO | meraki_org_manager | Starting deployment for organization 'Example Meraki Organization' and network 'Example Camera Network'.
+2026-04-15 09:00:00,450 | INFO | meraki_org_manager | Reused organization 'Example Meraki Organization'.
+2026-04-15 09:00:01,100 | INFO | meraki_org_manager | Reused network 'Example Camera Network'.
+2026-04-15 09:00:01,900 | INFO | meraki_org_manager | Updated device Q111-AAAA-BBB1 name to 'Example Lobby Camera'.
+2026-04-15 09:00:02,300 | INFO | meraki_org_manager | Updated device Q111-AAAA-BBB2 name to 'Example Warehouse Camera'.
+2026-04-15 09:00:02,500 | INFO | meraki_org_manager | Deployment finished for organization 'Example Meraki Organization'.

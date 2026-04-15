@@ -1,0 +1,31 @@
+deployments:
+  - organization:
+      name: Example Meraki Organization
+    network:
+      name: Example Camera Network
+      product_types:
+        - camera
+      time_zone: Europe/Bratislava
+      tags:
+        - example
+        - camera
+      notes: Example network for onboarding demo devices.
+    devices:
+      - sku: MV22
+        serial: Q111-AAAA-BBB1
+        name: Example Lobby Camera
+        tags:
+          - example
+          - entrance
+        notes: Fictional device record used for repository samples.
+      - sku: MV72
+        serial: Q111-AAAA-BBB2
+        name: Example Warehouse Camera
+        tags:
+          - example
+          - warehouse
+        notes: Fictional device record used for repository samples.
+    options:
+      allow_reassign_devices: false
+      wait_for_device_seconds: 90
+      poll_interval_seconds: 3
